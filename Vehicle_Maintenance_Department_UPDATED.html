@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vehicle Maintenance Department | Daily & Weekly Report</title>
+<style>
+:root{--red:#b71c1c;--red2:#d32f2f;--ink:#20242b;--muted:#667085;--line:#d9dee7;--bg:#f4f6f9;--white:#fff;--green:#18794e;--amber:#a15c00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Arial,Helvetica,sans-serif}
+header{background:linear-gradient(110deg,#8f1017,var(--red2));color:#fff;padding:24px max(22px,calc((100% - 1450px)/2));}
+header h1{margin:0 0 5px;font-size:25px;letter-spacing:.2px}header p{margin:0;color:#ffe8e8}
+main{max-width:1450px;margin:22px auto;padding:0 18px 40px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+button,.file-label{border:0;border-radius:7px;padding:10px 15px;font-weight:700;cursor:pointer;background:var(--red);color:white}
+button.secondary{background:#344054}button.light{background:#fff;color:var(--ink);border:1px solid var(--line)}button.danger{background:#a61b1b}
+button:hover,.file-label:hover{filter:brightness(.94)}
+.tabs{display:flex;gap:7px;margin-bottom:16px}.tab{background:#e9edf2;color:#344054}.tab.active{background:var(--red);color:#fff}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:11px;padding:18px;margin-bottom:18px;box-shadow:0 2px 8px #172b4d08}
+h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px}
+.form-grid{display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}.field.wide{grid-column:span 2}.field label{font-size:12px;font-weight:700;color:#475467}
+input,select,textarea{width:100%;border:1px solid #cfd5df;border-radius:6px;padding:9px 10px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+textarea{min-height:72px;resize:vertical}.hint{color:var(--muted);font-size:12px;margin-top:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:1180px;background:#fff}th,td{padding:9px 10px;border-bottom:1px solid #e7eaf0;text-align:left;vertical-align:top;font-size:12px}
+th{background:#f1f3f6;color:#344054;white-space:nowrap;position:sticky;top:0;z-index:1}td .mini{padding:5px 8px;font-size:11px;margin:2px}
+.status{display:inline-block;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:700;background:#e8f5ee;color:var(--green)}.status.pending{background:#fff4df;color:var(--amber)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0 16px}.metric{padding:14px;border:1px solid var(--line);border-radius:9px;background:#fff}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:25px;display:block;margin-top:4px}
+.hidden{display:none!important}.muted{color:var(--muted)}.week-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}.week-controls .field{min-width:190px}
+.report-head{display:none}.empty{text-align:center;color:var(--muted);padding:24px}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:22px}
+@media(max-width:900px){.form-grid{grid-template-columns:repeat(2,minmax(140px,1fr))}.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.form-grid{grid-template-columns:1fr}.field.wide{grid-column:span 1}.cards{grid-template-columns:1fr}header h1{font-size:20px}}
+@media print{
+ body{background:#fff;font-size:10px}header{background:#fff!important;color:#111;padding:0 0 12px;border-bottom:2px solid #a71920}header p{color:#333}
+ main{max-width:none;margin:0;padding:10px 0}.toolbar,.tabs,.form-panel,.week-controls,.no-print,.actions,.edit-col{display:none!important}
+ .panel{border:0;box-shadow:none;padding:5px 0;margin:0 0 12px}.table-wrap{overflow:visible;border:0}
+ table{min-width:0;width:100%;table-layout:auto}th,td{font-size:8px;padding:5px 4px;position:static;word-break:break-word}
+ th{background:#eee!important;color:#111}.cards{grid-template-columns:repeat(4,1fr)}.metric{padding:7px}.metric strong{font-size:17px}
+ .report-head{display:block;margin-bottom:10px}.print-daily #weeklyPanel,.print-daily #pendingPanel,.print-daily #monthlyPanel{display:none!important}.print-weekly #dailyPanel,.print-weekly #pendingPanel,.print-weekly #monthlyPanel{display:none!important}.print-pending #dailyPanel,.print-pending #weeklyPanel,.print-pending #monthlyPanel{display:none!important}.print-monthly #dailyPanel,.print-monthly #weeklyPanel,.print-monthly #pendingPanel{display:none!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Vehicle Maintenance Department</h1>
+  <p>Daily Maintenance Register & Weekly Performance Summary</p>
+</header>
+<main>
+  <div class="toolbar no-print">
+    <button class="light" onclick="showTab('daily')">Daily Maintenance</button>
+    <button class="light" onclick="showTab('weekly')">Weekly Summary</button>
+    <button class="light" onclick="showTab('pending')">Pending & In Progress</button>
+    <button class="light" onclick="showTab('monthly')">Monthly Summary</button>
+    <span style="flex:1"></span>
+    <button class="secondary" onclick="exportCSV()">Export CSV</button>
+    <button onclick="printDaily()">Print Daily Register</button>
+    <button onclick="printWeekly()">Print Weekly Summary</button>
+  </div>
+
+  <section id="dailyPanel">
+    <div class="panel form-panel">
+      <h2 id="formTitle">Add Daily Maintenance Record</h2>
+      <form id="maintenanceForm">
+        <input type="hidden" id="recordId">
+        <div class="form-grid">
+          <div class="field"><label for="vehicleNo">Vehicle Number *</label><input id="vehicleNo" required placeholder="e.g. 5A-1234"></div>
+          <div class="field"><label for="trailerNo">Trailer Number</label><input id="trailerNo" placeholder="If applicable"></div>
+          <div class="field"><label for="vehicleType">Vehicle Type *</label><select id="vehicleType" required><option value="">Select type</option><option>FLB</option><option>BT</option><option>Lowbed</option><option>HB</option><option>HB-CT</option><option>12W</option><option>6W</option></select></div>
+          <div class="field"><label for="driver">Driver Name</label><input id="driver" placeholder="Driver full name"></div>
+          <div class="field"><label for="entryTime">Workshop Entry Date & Time *</label><input id="entryTime" type="datetime-local" required></div>
+          <div class="field"><label for="startTime">Repair Start Date & Time</label><input id="startTime" type="datetime-local"></div>
+          <div class="field"><label for="partsWait">Spare Parts Waiting Time (hours)</label><input id="partsWait" type="number" min="0" step="0.25" value="0"></div>
+          <div class="field"><label for="finishTime">Repair Completion Date & Time</label><input id="finishTime" type="datetime-local"></div>
+          <div class="field"><label for="repairType">Repair Category *</label><select id="repairType" required><option value="">Select category</option><option>Major Repair</option><option>Medium Repair</option><option>Minor Repair</option></select></div>
+          <div class="field"><label for="technicians">Workshop Technician(s)</label><input id="technicians" placeholder="Names of technicians"></div>
+          <div class="field wide"><label for="repairDetails">Repair Details / Work Required</label><textarea id="repairDetails" placeholder="Describe the issue and repair work..."></textarea></div>
+          <div class="field wide"><label for="waitingReason">Reason for Waiting (if repair has not started)</label><textarea id="waitingReason" placeholder="e.g. Waiting for spare parts / technician / approval..."></textarea></div>
+        </div>
+        <div class="hint">Total Repair Duration is calculated from Repair Start to Completion. Parts Waiting Time is recorded separately and excluded from Active Repair Time in the weekly efficiency calculation.</div>
+        <div class="actions">
+          <button type="submit" id="saveBtn">Save Record</button>
+          <button type="button" class="light" onclick="resetForm()">Clear Form</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel" id="dailyPanelTable">
+      <div class="report-head"><h2>Daily Vehicle Maintenance Register</h2><p id="dailyPrintDate"></p></div>
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+        <h2 style="margin:0">Daily Maintenance Records</h2>
+        <div class="no-print"><input id="dailyFilter" placeholder="Search vehicle / driver / technician..." oninput="renderDaily()" style="width:260px"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>No.</th><th>Vehicle No.</th><th>Trailer No.</th><th>Type</th><th>Driver</th><th>Workshop Entry</th><th>Repair Start</th><th>Parts Waiting (hrs)</th><th>Repair Completed</th><th>Total Duration</th><th>Repair Details</th><th>Waiting Reason</th><th>Category</th><th>Technician(s)</th><th>Status</th><th class="edit-col">Actions</th>
+          </tr></thead>
+          <tbody id="dailyRows"></tbody>
+        </table>
+      </div>
+      <div id="dailyEmpty" class="empty">No maintenance records yet. Add the first record above.</div>
+    </div>
+  </section>
+
+  <section id="weeklyPanel" class="hidden">
+    <div class="panel">
+      <div class="report-head"><h2>Weekly Maintenance Performance Summary</h2><p id="weeklyPrintDate"></p></div>
+      <h2>Weekly Performance Summary</h2>
+      <div class="week-controls no-print">
+        <div class="field"><label for="weekStart">Week Starting (Monday)</label><input id="weekStart" type="date"></div>
+        <button onclick="renderWeekly()">Update Summary</button>
+      </div>
+      <p class="muted" id="weekRange"></p>
+      <div class="cards">
+        <div class="metric"><span>Vehicles Received</span><strong id="mTotal">0</strong></div>
+        <div class="metric"><span>Repairs Completed</span><strong id="mCompleted">0</strong></div>
+        <div class="metric"><span>Completion Rate</span><strong id="mCompletion">0%</strong></div>
+        <div class="metric"><span>Repair Efficiency</span><strong id="mEfficiency">—</strong></div>
+      </div>
+      <div class="hint">Completion Rate = Completed Vehicles ÷ Vehicles Received × 100. Repair Efficiency = Active Repair Hours ÷ (Active Repair Hours + Spare Parts Waiting Hours) × 100. Active Repair Hours are calculated from Repair Start to Completion, less recorded parts waiting time. Records without a completion time are counted as pending and are not included in the efficiency calculation.</div>
+    </div>
+    <div class="panel">
+      <h2>Weekly Breakdown by Repair Category</h2>
+      <div class="table-wrap"><table style="min-width:600px"><thead><tr><th>Repair Category</th><th>Vehicles Received</th><th>Completed</th><th>Pending</th><th>Completion Rate</th></tr></thead><tbody id="categoryRows"></tbody></table></div>
+    </div>
+    <div class="panel">
+      <h2>Weekly Vehicle Details</h2>
+      <div class="table-wrap"><table style="min-width:850px"><thead><tr><th>No.</th><th>Vehicle No.</th><th>Type</th><th>Entry Date</th><th>Repair Category</th><th>Total Duration</th><th>Parts Waiting (hrs)</th><th>Status</th></tr></thead><tbody id="weeklyRows"></tbody></table></div>
+      <div id="weeklyEmpty" class="empty">No records found for this week.</div>
+    </div>
+  </section>
+
+  <section id="pendingPanel" class="hidden">
+    <div class="panel">
+      <div class="report-head"><h2>Pending & In-Progress Vehicle List</h2><p id="pendingPrintDate"></p></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Pending & In-Progress Vehicles</h2><button class="no-print" onclick="printPending()">Print Pending List</button></div>
+      <p class="muted">Automatically lists vehicles that have entered the workshop but are not yet completed.</p>
+      <div class="cards"><div class="metric"><span>Waiting to Start</span><strong id="pNotStarted">0</strong></div><div class="metric"><span>Currently In Progress</span><strong id="pInProgress">0</strong></div><div class="metric"><span>Total Outstanding</span><strong id="pOutstanding">0</strong></div></div>
+      <div class="table-wrap"><table style="min-width:1050px"><thead><tr><th>No.</th><th>Vehicle No.</th><th>Trailer No.</th><th>Type</th><th>Driver</th><th>Workshop Entry</th><th>Repair Start</th><th>Category</th><th>Waiting Reason / Note</th><th>Technician(s)</th><th>Status</th><th class="edit-col">Action</th></tr></thead><tbody id="pendingRows"></tbody></table></div>
+      <div id="pendingEmpty" class="empty">There are no pending or in-progress vehicles.</div>
+    </div>
+  </section>
+  <section id="monthlyPanel" class="hidden">
+    <div class="panel">
+      <div class="report-head"><h2>Monthly Maintenance Performance Summary</h2><p id="monthlyPrintDate"></p></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Monthly Performance Summary</h2><button class="no-print" onclick="printMonthly()">Print Monthly Summary</button></div>
+      <div class="week-controls no-print"><div class="field"><label for="monthSelect">Reporting Month</label><input id="monthSelect" type="month"></div><button onclick="renderMonthly()">Update Monthly Summary</button></div>
+      <p class="muted" id="monthRange"></p>
+      <div class="cards"><div class="metric"><span>Vehicles Received</span><strong id="moTotal">0</strong></div><div class="metric"><span>Repairs Completed</span><strong id="moCompleted">0</strong></div><div class="metric"><span>Completion Rate</span><strong id="moCompletion">0%</strong></div><div class="metric"><span>Repair Efficiency</span><strong id="moEfficiency">—</strong></div></div>
+      <div class="cards"><div class="metric"><span>Waiting to Start</span><strong id="moNotStarted">0</strong></div><div class="metric"><span>Currently In Progress</span><strong id="moInProgress">0</strong></div><div class="metric"><span>Average Repair Duration</span><strong id="moAverage">—</strong></div><div class="metric"><span>Total Parts Waiting</span><strong id="moPartsWait">0h</strong></div></div>
+      <p class="hint">Completion Rate = Completed ÷ Received × 100. Repair Efficiency = Active Repair Hours ÷ (Active Repair Hours + Spare Parts Waiting Hours) × 100. Active Repair Hours are elapsed repair hours minus recorded spare-parts waiting hours.</p>
+    </div>
+    <div class="panel"><h2>Monthly Breakdown by Repair Category</h2><div class="table-wrap"><table style="min-width:650px"><thead><tr><th>Repair Category</th><th>Received</th><th>Completed</th><th>Pending</th><th>Completion Rate</th><th>Average Duration</th></tr></thead><tbody id="monthlyCategoryRows"></tbody></table></div></div>
+    <div class="panel"><h2>Weekly Performance Within the Month</h2><div class="table-wrap"><table style="min-width:700px"><thead><tr><th>Week</th><th>Date Range</th><th>Received</th><th>Completed</th><th>Pending</th><th>Completion Rate</th><th>Repair Efficiency</th></tr></thead><tbody id="monthlyWeekRows"></tbody></table></div></div>
+    <div class="panel"><h2>Monthly Vehicle Details</h2><div class="table-wrap"><table style="min-width:950px"><thead><tr><th>No.</th><th>Vehicle No.</th><th>Type</th><th>Entry Date</th><th>Repair Start</th><th>Completion</th><th>Category</th><th>Total Duration</th><th>Parts Waiting</th><th>Status</th></tr></thead><tbody id="monthlyDetailRows"></tbody></table></div><div id="monthlyEmpty" class="empty">No records found for this month.</div></div>
+  </section>
+  <footer>Vehicle Maintenance Department • Data is saved in this browser on this device. Export a CSV backup regularly.</footer>
+</main>
+<script>
+const STORAGE_KEY='vehicleMaintenanceRecords_v1';
+let records=loadRecords();
+function loadRecords(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch(e){return []}}
+function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(records))}
+function val(id){return document.getElementById(id).value}
+function setVal(id,v){document.getElementById(id).value=v??''}
+function dateObj(v){return v?new Date(v):null}
+function fmtDate(v){if(!v)return '—';const d=dateObj(v);return isNaN(d)?'—':d.toLocaleString()}
+function hoursBetween(a,b){if(!a||!b)return null;const h=(dateObj(b)-dateObj(a))/3600000;return h>=0?h:null}
+function durationText(h){if(h===null||!Number.isFinite(h))return '—';const mins=Math.round(h*60),days=Math.floor(mins/1440),hrs=Math.floor((mins%1440)/60),m=mins%60;return (days?days+'d ':'')+hrs+'h '+m+'m'}
+function totalDuration(r){return hoursBetween(r.startTime,r.finishTime)}
+function status(r){return r.finishTime?'Completed':'In Progress'}
+function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(tab){['daily','weekly','pending','monthly'].forEach(t=>document.getElementById(t+'Panel').classList.toggle('hidden',t!==tab));if(tab==='weekly')renderWeekly();if(tab==='pending')renderPending();if(tab==='monthly')renderMonthly()}
+function resetForm(){document.getElementById('maintenanceForm').reset();setVal('recordId','');setVal('partsWait','0');document.getElementById('formTitle').textContent='Add Daily Maintenance Record';document.getElementById('saveBtn').textContent='Save Record'}
+document.getElementById('maintenanceForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const id=val('recordId')||String(Date.now());
+ const r={id,vehicleNo:val('vehicleNo').trim(),trailerNo:val('trailerNo').trim(),vehicleType:val('vehicleType'),driver:val('driver').trim(),entryTime:val('entryTime'),startTime:val('startTime'),partsWait:Math.max(0,Number(val('partsWait')||0)),finishTime:val('finishTime'),repairDetails:val('repairDetails').trim(),waitingReason:val('waitingReason').trim(),repairType:val('repairType'),technicians:val('technicians').trim()};
+ if(r.startTime&&dateObj(r.startTime)<dateObj(r.entryTime)){alert('Repair Start cannot be earlier than Workshop Entry.');return}
+ if(r.finishTime&&(!r.startTime||dateObj(r.finishTime)<dateObj(r.startTime))){alert('Completion time must be after Repair Start.');return}
+ const idx=records.findIndex(x=>x.id===id);if(idx>=0)records[idx]=r;else records.push(r);
+ persist();resetForm();renderDaily();alert('Maintenance record saved.');
+});
+function renderDaily(){
+ const q=val('dailyFilter').toLowerCase();const list=records.filter(r=>[r.vehicleNo,r.trailerNo,r.driver,r.technicians].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.entryTime.localeCompare(a.entryTime));
+ const body=document.getElementById('dailyRows');body.innerHTML=list.map((r,i)=>`<tr>
+ <td>${i+1}</td><td><b>${escapeHTML(r.vehicleNo)}</b></td><td>${escapeHTML(r.trailerNo||'—')}</td><td>${escapeHTML(r.vehicleType)}</td><td>${escapeHTML(r.driver||'—')}</td><td>${fmtDate(r.entryTime)}</td><td>${fmtDate(r.startTime)}</td><td>${r.partsWait}</td><td>${fmtDate(r.finishTime)}</td><td>${durationText(totalDuration(r))}</td><td>${escapeHTML(r.repairDetails||'—')}</td><td>${escapeHTML(r.waitingReason||'—')}</td><td>${escapeHTML(r.repairType)}</td><td>${escapeHTML(r.technicians||'—')}</td><td><span class="status ${r.finishTime?'':'pending'}">${status(r)}</span></td><td class="edit-col"><button class="mini" onclick="editRecord('${r.id}')">Edit</button><button class="mini danger" onclick="deleteRecord('${r.id}')">Delete</button></td></tr>`).join('');
+ document.getElementById('dailyEmpty').style.display=list.length?'none':'block';
+ document.getElementById('dailyPrintDate').textContent='Printed: '+new Date().toLocaleString();
+}
+function editRecord(id){const r=records.find(x=>x.id===id);if(!r)return;['vehicleNo','trailerNo','vehicleType','driver','entryTime','startTime','partsWait','finishTime','repairDetails','waitingReason','repairType','technicians'].forEach(k=>setVal(k,r[k]));setVal('recordId',r.id);document.getElementById('formTitle').textContent='Edit Maintenance Record';document.getElementById('saveBtn').textContent='Update Record';window.scrollTo({top:0,behavior:'smooth'})}
+function deleteRecord(id){if(!confirm('Delete this maintenance record?'))return;records=records.filter(r=>r.id!==id);persist();renderDaily();renderWeekly()}
+function mondayOf(d){const x=new Date(d);x.setHours(0,0,0,0);const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x}
+function localISO(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function renderWeekly(){
+ let start=dateObj(val('weekStart'));if(!start||isNaN(start)){start=mondayOf(new Date());setVal('weekStart',localISO(start))}
+ start.setHours(0,0,0,0);const end=new Date(start);end.setDate(end.getDate()+7);
+ const list=records.filter(r=>{const d=dateObj(r.entryTime);return d>=start&&d<end}).sort((a,b)=>a.entryTime.localeCompare(b.entryTime));
+ document.getElementById('weekRange').textContent='Reporting period: '+start.toLocaleDateString()+' – '+new Date(end-1).toLocaleDateString();
+ const completed=list.filter(r=>r.finishTime).length,pending=list.length-completed;
+ const completion=list.length?completed/list.length*100:0;
+ let active=0,wait=0;list.forEach(r=>{const h=totalDuration(r);if(h!==null){active+=Math.max(0,h-(Number(r.partsWait)||0));wait+=Number(r.partsWait)||0}});
+ const efficiency=(active+wait)>0?active/(active+wait)*100:null;
+ document.getElementById('mTotal').textContent=list.length;document.getElementById('mCompleted').textContent=completed;document.getElementById('mCompletion').textContent=completion.toFixed(1)+'%';document.getElementById('mEfficiency').textContent=efficiency===null?'—':efficiency.toFixed(1)+'%';
+ const cats=['Major Repair','Medium Repair','Minor Repair'];document.getElementById('categoryRows').innerHTML=cats.map(c=>{const a=list.filter(r=>r.repairType===c),done=a.filter(r=>r.finishTime).length;return `<tr><td>${c}</td><td>${a.length}</td><td>${done}</td><td>${a.length-done}</td><td>${a.length?(done/a.length*100).toFixed(1):'0.0'}%</td></tr>`}).join('');
+ document.getElementById('weeklyRows').innerHTML=list.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHTML(r.vehicleNo)}</td><td>${escapeHTML(r.vehicleType)}</td><td>${fmtDate(r.entryTime)}</td><td>${escapeHTML(r.repairType)}</td><td>${durationText(totalDuration(r))}</td><td>${r.partsWait}</td><td><span class="status ${r.finishTime?'':'pending'}">${status(r)}</span></td></tr>`).join('');
+ document.getElementById('weeklyEmpty').style.display=list.length?'none':'block';document.getElementById('weeklyPrintDate').textContent='Printed: '+new Date().toLocaleString();
+}
+function printDaily(){document.body.classList.add('print-daily');document.body.classList.remove('print-weekly');window.print()}
+function printWeekly(){renderWeekly();document.body.classList.add('print-weekly');document.body.classList.remove('print-daily','print-pending','print-monthly');window.print()}
+function printPending(){renderPending();document.body.classList.add('print-pending');document.body.classList.remove('print-daily','print-weekly','print-monthly');window.print()}
+function printMonthly(){renderMonthly();document.body.classList.add('print-monthly');document.body.classList.remove('print-daily','print-weekly','print-pending');window.print()}
+window.addEventListener('afterprint',()=>document.body.classList.remove('print-daily','print-weekly','print-pending','print-monthly'));
+function exportCSV(){
+ const headers=['Vehicle Number','Trailer Number','Vehicle Type','Driver Name','Workshop Entry','Repair Start','Parts Waiting Hours','Repair Completion','Total Repair Hours','Repair Details','Repair Category','Technicians','Status'];
+ const rows=records.map(r=>[r.vehicleNo,r.trailerNo,r.vehicleType,r.driver,r.entryTime,r.startTime,r.partsWait,r.finishTime,totalDuration(r)??'',r.repairDetails,r.repairType,r.technicians,status(r)]);
+ const csv=[headers,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='vehicle-maintenance-records.csv';a.click();URL.revokeObjectURL(url);
+}
+
+function renderPending(){
+ const list=records.filter(r=>!r.finishTime).sort((a,b)=>a.entryTime.localeCompare(b.entryTime));
+ const waiting=list.filter(r=>!r.startTime),working=list.filter(r=>r.startTime);
+ document.getElementById('pNotStarted').textContent=waiting.length;document.getElementById('pInProgress').textContent=working.length;document.getElementById('pOutstanding').textContent=list.length;
+ document.getElementById('pendingRows').innerHTML=list.map((r,i)=>`<tr><td>${i+1}</td><td><b>${escapeHTML(r.vehicleNo)}</b></td><td>${escapeHTML(r.trailerNo||'—')}</td><td>${escapeHTML(r.vehicleType)}</td><td>${escapeHTML(r.driver||'—')}</td><td>${fmtDate(r.entryTime)}</td><td>${fmtDate(r.startTime)}</td><td>${escapeHTML(r.repairType)}</td><td>${escapeHTML(r.waitingReason||(r.startTime?'Repair in progress':'Reason not entered'))}</td><td>${escapeHTML(r.technicians||'—')}</td><td><span class="status pending">${r.startTime?'In Progress':'Waiting to Start'}</span></td><td class="edit-col"><button class="mini" onclick="editRecord('${r.id}')">Edit</button></td></tr>`).join('');
+ document.getElementById('pendingEmpty').style.display=list.length?'none':'block';document.getElementById('pendingPrintDate').textContent='Printed: '+new Date().toLocaleString();
+}
+function efficiencyFor(list){let active=0,waiting=0;list.forEach(r=>{const h=totalDuration(r);if(h!==null){active+=Math.max(0,h-(Number(r.partsWait)||0));waiting+=Number(r.partsWait)||0}});return active+waiting>0?active/(active+waiting)*100:null}
+function averageDuration(list){const a=list.map(totalDuration).filter(x=>x!==null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
+function renderMonthly(){
+ let month=val('monthSelect');if(!month){month=new Date().toISOString().slice(0,7);setVal('monthSelect',month)}
+ const [year,mon]=month.split('-').map(Number),start=new Date(year,mon-1,1),end=new Date(year,mon,1);
+ const list=records.filter(r=>{const d=dateObj(r.entryTime);return d>=start&&d<end}).sort((a,b)=>a.entryTime.localeCompare(b.entryTime));
+ const done=list.filter(r=>r.finishTime).length,waiting=list.filter(r=>!r.startTime&&!r.finishTime).length,working=list.filter(r=>r.startTime&&!r.finishTime).length;
+ document.getElementById('monthRange').textContent='Reporting period: '+start.toLocaleDateString()+' – '+new Date(end-1).toLocaleDateString();
+ document.getElementById('moTotal').textContent=list.length;document.getElementById('moCompleted').textContent=done;document.getElementById('moCompletion').textContent=(list.length?done/list.length*100:0).toFixed(1)+'%';
+ const eff=efficiencyFor(list);document.getElementById('moEfficiency').textContent=eff===null?'—':eff.toFixed(1)+'%';document.getElementById('moNotStarted').textContent=waiting;document.getElementById('moInProgress').textContent=working;document.getElementById('moAverage').textContent=durationText(averageDuration(list));document.getElementById('moPartsWait').textContent=list.reduce((s,r)=>s+(Number(r.partsWait)||0),0).toFixed(1)+'h';
+ const cats=['Major Repair','Medium Repair','Minor Repair'];document.getElementById('monthlyCategoryRows').innerHTML=cats.map(c=>{const a=list.filter(r=>r.repairType===c),n=a.filter(r=>r.finishTime).length;return `<tr><td>${c}</td><td>${a.length}</td><td>${n}</td><td>${a.length-n}</td><td>${a.length?(n/a.length*100).toFixed(1):'0.0'}%</td><td>${durationText(averageDuration(a))}</td></tr>`}).join('');
+ let rows='',cursor=new Date(start),week=1;while(cursor<end){const next=new Date(cursor);next.setDate(next.getDate()+1);while(next<end&&next.getDay()!==1)next.setDate(next.getDate()+1);const a=list.filter(r=>{const d=dateObj(r.entryTime);return d>=cursor&&d<next}),n=a.filter(r=>r.finishTime).length,e=efficiencyFor(a);rows+=`<tr><td>Week ${week++}</td><td>${cursor.toLocaleDateString()} – ${new Date(next-1).toLocaleDateString()}</td><td>${a.length}</td><td>${n}</td><td>${a.length-n}</td><td>${a.length?(n/a.length*100).toFixed(1):'0.0'}%</td><td>${e===null?'—':e.toFixed(1)+'%'}</td></tr>`;cursor=next}
+ document.getElementById('monthlyWeekRows').innerHTML=rows;
+ document.getElementById('monthlyDetailRows').innerHTML=list.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHTML(r.vehicleNo)}</td><td>${escapeHTML(r.vehicleType)}</td><td>${fmtDate(r.entryTime)}</td><td>${fmtDate(r.startTime)}</td><td>${fmtDate(r.finishTime)}</td><td>${escapeHTML(r.repairType)}</td><td>${durationText(totalDuration(r))}</td><td>${Number(r.partsWait)||0}</td><td><span class="status ${r.finishTime?'':'pending'}">${status(r)}</span></td></tr>`).join('');
+ document.getElementById('monthlyEmpty').style.display=list.length?'none':'block';document.getElementById('monthlyPrintDate').textContent='Printed: '+new Date().toLocaleString();
+}
+
+const today=mondayOf(new Date());setVal('weekStart',localISO(today));setVal('monthSelect',localISO(new Date()).slice(0,7));renderDaily();renderWeekly();renderPending();renderMonthly();
+</script>
+</body>
+</html>
